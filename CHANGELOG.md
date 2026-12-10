@@ -1,0 +1,34 @@
+# Changelog
+
+Todos los cambios relevantes del proyecto se documentan en este archivo.
+
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
+
+## [Sin publicar]
+
+_Aquí van los cambios en curso. Al publicar una versión, pásalos a su sección con fecha._
+
+## [1.0.0] - 2026-12-10
+
+Primera versión: sistema RAG completo por línea de comandos sobre la convocatoria 2026 de Tropa y Marinería.
+
+### Añadido
+- **Ingesta** (`src/ingest.py`): lectura del PDF con PyMuPDF, eliminación de las cabeceras repetidas del BOE y descarte de las páginas de tablas de plazas.
+- **Troceado por párrafos** (máx. 500 caracteres, solape de 100 solo en párrafos largos) y descarte de fragmentos de menos de 40 caracteres.
+- **Embeddings multilingües** (`paraphrase-multilingual-MiniLM-L12-v2`) almacenados en ChromaDB con distancia coseno.
+- **Búsqueda semántica** (`src/buscar.py`) de los 4 fragmentos más parecidos.
+- **Respuestas con LLM** (`src/responder.py`) vía Gemini con API compatible con OpenAI, siempre con cita de página `[pág. N]`.
+- **Umbral de confianza** (0.60): si ningún fragmento se parece lo bastante, responde "No lo sé con los documentos disponibles." sin llamar al LLM.
+- **Respaldo entre modelos**: si un modelo devuelve 429 o 503, se prueba el siguiente de la lista.
+- Utilidades de diagnóstico `src/probar_gemini.py` y `src/probar_modelos.py`.
+- `README.md`, `CHANGELOG.md`, `ROADMAP.md` y `.env.example`.
+
+### Corregido
+- `requirements.txt` ahora incluye `python-dotenv`, que `responder.py` y `probar_modelos.py` importaban sin que estuviera declarado.
+
+### Limitaciones conocidas
+- Las tablas de plazas no se indexan, así que no se pueden responder preguntas sobre plazas concretas.
+- Solo hay un documento y solo línea de comandos.
+
+[Sin publicar]: https://github.com/MiguelMcx/rag-tropa-marineria/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/MiguelMcx/rag-tropa-marineria/releases/tag/v1.0.0
