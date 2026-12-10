@@ -1,6 +1,7 @@
 import os
 import sys
 
+import openai
 from dotenv import load_dotenv
 from openai import OpenAI
 
@@ -8,7 +9,8 @@ from buscar import buscar
 
 load_dotenv()
 
-MODELO = "gemini-flash-latest"  # el mismo que te funcionó en probar_gemini.py
+# Se prueban en orden: si uno está saturado (503) o sin cupo (429), se pasa al siguiente
+MODELOS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-flash-lite"]
 TOP_K = 4
 UMBRAL = 0.60  # si el mejor fragmento está más lejos, respondemos "no lo sé"
 
@@ -23,29 +25,44 @@ Reglas:
 cliente = OpenAI(
     api_key=os.environ["GEMINI_API_KEY"],
     base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+    max_retries=1,
 )
 
 
+def preguntar_al_llm(mensajes):
+    """Devuelve (texto, modelo usado). Prueba los modelos de la lista en orden."""
+    ultimo_error = None
+    for modelo in MODELOS:
+        try:
+            resp = cliente.chat.completions.create(
+                model=modelo, temperature=0, messages=mensajes
+            )
+            return resp.choices[0].message.content, modelo
+        except openai.APIStatusError as e:
+            if e.status_code in (429, 503):
+                ultimo_error = e
+                continue
+            raise
+    raise RuntimeError(f"Todos los modelos fallaron. Último error: {ultimo_error}")
+
+
 def responder(pregunta):
-    """Devuelve (respuesta, fragmentos usados)."""
+    """Devuelve (respuesta, fragmentos usados, modelo usado)."""
     fragmentos = buscar(pregunta, k=TOP_K)
 
     if not fragmentos or fragmentos[0]["distancia"] > UMBRAL:
-        return "No lo sé con los documentos disponibles.", fragmentos
+        return "No lo sé con los documentos disponibles.", fragmentos, None
 
     contexto = "\n\n".join(f"[pág. {f['pagina']}]\n{f['texto']}" for f in fragmentos)
-    resp = cliente.chat.completions.create(
-        model=MODELO,
-        temperature=0,
-        messages=[
-            {"role": "system", "content": SYSTEM},
-            {
-                "role": "user",
-                "content": f"<fragmentos>\n{contexto}\n</fragmentos>\n\nPregunta: {pregunta}",
-            },
-        ],
-    )
-    return resp.choices[0].message.content, fragmentos
+    mensajes = [
+        {"role": "system", "content": SYSTEM},
+        {
+            "role": "user",
+            "content": f"<fragmentos>\n{contexto}\n</fragmentos>\n\nPregunta: {pregunta}",
+        },
+    ]
+    texto, modelo = preguntar_al_llm(mensajes)
+    return texto, fragmentos, modelo
 
 
 def main():
@@ -53,13 +70,14 @@ def main():
         sys.exit('Uso: python src/responder.py "tu pregunta"')
 
     pregunta = " ".join(sys.argv[1:])
-    respuesta, fragmentos = responder(pregunta)
+    respuesta, fragmentos, modelo = responder(pregunta)
 
     print(f"\nPregunta: {pregunta}\n")
     print(respuesta)
     print("\n--- Fragmentos recuperados ---")
     for f in fragmentos:
         print(f"  pág. {f['pagina']}  (distancia {f['distancia']:.3f})")
+    print(f"\nModelo usado: {modelo or 'ninguno (no se llamó al LLM)'}")
 
 
 if __name__ == "__main__":
