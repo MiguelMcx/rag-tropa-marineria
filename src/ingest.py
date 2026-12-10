@@ -1,13 +1,18 @@
-import random
 import re
 from pathlib import Path
 
+import chromadb
 import pymupdf
+from sentence_transformers import SentenceTransformer
 
 RUTA_PDF = Path("data/pdfs/convocatoria_2026.pdf")
+RUTA_DB = "db"
+NOMBRE_COLECCION = "oposiciones"
+MODELO_EMBEDDINGS = "paraphrase-multilingual-MiniLM-L12-v2"
 
 TAM_CHUNK = 500   # caracteres máximos por fragmento
 SOLAPE = 100      # solape, solo al partir un párrafo muy largo
+MIN_CHARS = 40    # los fragmentos más cortos se descartan
 
 # Patrones que identifican la cabecera del BOE (se repite en cada página)
 PATRONES_CABECERA = [
@@ -71,6 +76,39 @@ def trocear(bloques, tam=TAM_CHUNK, solape=SOLAPE):
     return trozos
 
 
+def sacar_anio(nombre):
+    """convocatoria_2026.pdf -> 2026 (0 si el nombre no lleva año)."""
+    m = re.search(r"(20\d{2})", nombre)
+    return int(m.group(1)) if m else 0
+
+
+def guardar(fragmentos):
+    """Convierte los fragmentos en vectores y los guarda en Chroma."""
+    modelo = SentenceTransformer(MODELO_EMBEDDINGS)
+
+    cliente = chromadb.PersistentClient(path=RUTA_DB)
+    try:
+        cliente.delete_collection(NOMBRE_COLECCION)  # empezamos de cero cada vez
+    except Exception:
+        pass
+    col = cliente.create_collection(NOMBRE_COLECCION, metadata={"hnsw:space": "cosine"})
+
+    textos = [f["texto"] for f in fragmentos]
+    vectores = modelo.encode(textos, normalize_embeddings=True, show_progress_bar=True)
+    anio = sacar_anio(RUTA_PDF.name)
+
+    col.add(
+        ids=[f"frag-{i}" for i in range(len(fragmentos))],
+        documents=textos,
+        embeddings=vectores.tolist(),
+        metadatas=[
+            {"fuente": RUTA_PDF.name, "pagina": f["pagina"], "anio": anio}
+            for f in fragmentos
+        ],
+    )
+    print(f"Guardados {col.count()} fragmentos en '{RUTA_DB}/'")
+
+
 def main():
     doc = pymupdf.open(RUTA_PDF)
 
@@ -81,16 +119,18 @@ def main():
         for trozo in trocear(limpiar_bloques(pagina)):
             fragmentos.append({"pagina": n, "texto": trozo})
 
-    longitudes = [len(f["texto"]) for f in fragmentos]
-    print(f"Fragmentos: {len(fragmentos)}")
-    print(
-        f"Longitud media: {sum(longitudes) // len(longitudes)} | "
-        f"mínima: {min(longitudes)} | máxima: {max(longitudes)}"
-    )
+    cortos = [f for f in fragmentos if len(f["texto"]) < MIN_CHARS]
+    fragmentos = [f for f in fragmentos if len(f["texto"]) >= MIN_CHARS]
 
-    print("\n--- 5 fragmentos al azar ---")
-    for f in random.sample(fragmentos, 5):
-        print(f"\n[pág. {f['pagina']}] ({len(f['texto'])} caracteres)\n{f['texto']}")
+    print(f"Descartados por cortos (<{MIN_CHARS} caracteres): {len(cortos)}")
+    for f in cortos[:10]:
+        print(f"  pág. {f['pagina']}: {f['texto']!r}")
+
+    longitudes = [len(f["texto"]) for f in fragmentos]
+    print(f"\nFragmentos a guardar: {len(fragmentos)}")
+    print(f"Longitud media: {sum(longitudes) // len(longitudes)}\n")
+
+    guardar(fragmentos)
 
 
 if __name__ == "__main__":
