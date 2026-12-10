@@ -1,4 +1,52 @@
-venv/
-__pycache__/
-db/
+
+# ── Secretos ─────────────────────────────
 .env
+.env.*
+!.env.example
+
+# ── Base vectorial (se regenera con ingest.py) ──
+db/
+chroma/
+*.sqlite3
+
+# ── Entornos virtuales ───────────────────
+venv/
+.venv/
+env/
+ENV/
+
+# ── Python ───────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ── Caché de modelos de IA ───────────────
+.cache/
+models/
+*.bin
+*.safetensors
+
+# ── Notebooks ────────────────────────────
+.ipynb_checkpoints/
+
+# ── Logs y temporales ────────────────────
+*.log
+*.tmp
+.streamlit/secrets.toml
+
+# ── Editores ─────────────────────────────
+.vscode/
+.idea/
+*.swp
+
+# ── Sistema operativo ────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
