@@ -8,6 +8,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 _Aquí van los cambios en curso. Al publicar una versión, pásalos a su sección con fecha._
 
+## [1.1.0] - 2026-12-11
+
+### Añadido
+- Banco de 40 preguntas etiquetadas (`eval/preguntas.csv`).
+- Script de evaluación (`eval/evaluar.py`): puesto 1, top-k, MRR y rechazo de preguntas sin respuesta.
+- Registro de experimentos en `eval/resultados.csv`.
+
 ## [1.0.0] - 2026-12-10
 
 Primera versión: sistema RAG completo por línea de comandos sobre la convocatoria 2026 de Tropa y Marinería.
@@ -30,5 +37,6 @@ Primera versión: sistema RAG completo por línea de comandos sobre la convocato
 - Las tablas de plazas no se indexan, así que no se pueden responder preguntas sobre plazas concretas.
 - Solo hay un documento y solo línea de comandos.
 
-[Sin publicar]: https://github.com/MiguelMcx/rag-tropa-marineria/compare/v1.0.0...HEAD
+[Sin publicar]: https://github.com/MiguelMcx/rag-tropa-marineria/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/MiguelMcx/rag-tropa-marineria/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/MiguelMcx/rag-tropa-marineria/releases/tag/v1.0.0

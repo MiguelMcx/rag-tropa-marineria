@@ -2,15 +2,15 @@
 
 Cada versión termina con una medición. Una mejora solo se queda si sube la nota de la evaluación. Las versiones se pueden reordenar según lo que más valga la pena.
 
-> Estado actual: **v1.0.0** (ver [CHANGELOG](CHANGELOG.md)).
+> Estado actual: **v1.1.0** (ver [CHANGELOG](CHANGELOG.md)).
 
 ## Próximas versiones
 
 ### v1.1 · Evaluación (la base de todo)
-- [ ] Batería de 25-30 preguntas en `eval/preguntas.csv`, con la página correcta
-- [ ] Incluir preguntas coloquiales, con siglas y sin respuesta en el documento
-- [ ] `eval/evaluar.py`: acierto en el puesto 1 y en el top 4, con registro en `eval/resultados.csv`
-- [ ] Tabla de resultados de la v1.0.0 en el README
+- [x] Batería de 25-30 preguntas en `eval/preguntas.csv`, con la página correcta
+- [x] Incluir preguntas coloquiales, con siglas y sin respuesta en el documento
+- [x] `eval/evaluar.py`: acierto en el puesto 1 y en el top 4, con registro en `eval/resultados.csv`
+- [x] Tabla de resultados de la v1.0.0 en el README
 - **Hecho cuando:** hay un número de partida reproducible con un solo comando
 
 ### v1.2 · Calidad de la recuperación
