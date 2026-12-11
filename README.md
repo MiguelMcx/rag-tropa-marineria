@@ -4,7 +4,7 @@
 
 **Pregunta en lenguaje natural sobre la convocatoria 2026 de acceso a las escalas de Tropa y Marinería y obtén respuestas con la página exacta del BOE.**
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-v1.0.0-1f6feb?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-v1.1.0-1f6feb?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![ChromaDB](https://img.shields.io/badge/ChromaDB-vectores-FF6F00?style=for-the-badge)
 ![Gemini](https://img.shields.io/badge/Gemini-LLM-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
@@ -58,6 +58,10 @@ rag-tropa-marineria/
 │   ├── responder.py                # búsqueda + LLM → respuesta con citas
 │   ├── probar_gemini.py            # utilidad: lista los modelos disponibles
 │   └── probar_modelos.py           # utilidad: comprueba qué modelos responden
+├── eval/
+│   ├── preguntas.csv               # preguntas etiquetadas con su página
+│   ├── evaluar.py                  # mide la recuperación (sin LLM)
+│   └── resultados.csv              # registro de experimentos
 ├── .env.example                    # plantilla de variables de entorno
 ├── CHANGELOG.md                    # historial de versiones
 ├── ROADMAP.md                      # ideas para próximas versiones
@@ -138,6 +142,16 @@ python src/probar_modelos.py   # comprueba cuáles de los candidatos responden
 
 Si cambias el modelo de embeddings, vuelve a ejecutar `python src/ingest.py`.
 
+## Resultados de evaluación
+
+Medido con 40 preguntas etiquetadas a mano (34 con respuesta y 6 sin ella). La página esperada es la del visor del PDF.
+
+| Versión | Puesto 1 | Top-4 | MRR |
+|---|---|---|---|
+| v1.0.0 | 50% | 88% | 0.67 |
+
+**Limitaciones:** el banco es pequeño y la mayoría de preguntas son del autor. Mide solo la recuperación, no la respuesta final del LLM. Algunas preguntas tienen más de una página válida y solo se etiquetó una.
+
 ## ⚠️ Limitaciones de la v1
 
 - **Las tablas de plazas no están indexadas.** Las páginas de tablas (especialidades y destinos) se descartan a propósito en la ingesta, así que el sistema no puede responder sobre plazas concretas.
@@ -156,8 +170,9 @@ El proyecto sigue [Versionado Semántico](https://semver.org/lang/es/) y cada ve
 
 | Versión | Estado | Resumen |
 |---|---|---|
-| **v1.0.0** | ✅ Actual | RAG completo por línea de comandos: ingesta, búsqueda semántica y respuestas con citas |
-| v1.1+ | 🧭 Planificada | Ver el [roadmap](ROADMAP.md) |
+| **v1.1.0** | ✅ Actual | Evaluación de la recuperación con preguntas etiquetadas |
+| v1.0.0 | Publicada | RAG completo por línea de comandos: ingesta, búsqueda semántica y respuestas con citas |
+| v1.2+ | 🧭 Planificada | Ver el [roadmap](ROADMAP.md) |
 
 ## 🛠️ Stack
 

@@ -1,0 +1,41 @@
+pregunta,paginas,tipo
+¿Cuántos efectivos puede haber como máximo en tropa y marinería a finales de 2026?,1,normal
+¿Cuántas plazas se ofertan en el ciclo de selección número 1?,1,normal
+¿Cuántos ciclos de selección hay en 2026?,5,normal
+¿Qué nacionalidad hay que tener para presentarse?,6,normal
+¿Cuál es la edad máxima para presentarse?,6,normal
+¿Hay que carecer de antecedentes penales?,6,normal
+¿Qué tarjeta de residencia necesitan los extranjeros?,7,normal
+¿Qué titulación mínima se exige?,7,normal
+¿Qué pasa si renuncié sin causa justificada a una plaza en el ciclo anterior?,7,normal
+¿Puede presentarse alguien con tatuajes contrarios a los valores constitucionales?,8,normal
+¿Qué ocurre si se da positivo en drogas en un proceso de selección anterior?,8,normal
+¿Cómo se solicita la cita previa?,8,normal
+¿Qué teléfono atiende las incidencias de la cita previa?,9,normal
+¿Qué es el NIO y cómo se comunica?,9,normal
+¿En qué consiste la fase de concurso?,12,normal
+¿Qué pruebas se hacen en la fase segunda?,12,normal
+¿Cuántas plazas distintas se pueden solicitar como máximo?,13,normal
+¿Cómo se calcula la puntuación final?,13,normal
+¿Qué criterios de desempate se aplican si hay igualdad en la puntuación final?,14,normal
+¿Qué pasa si una aspirante no puede hacer las pruebas físicas por embarazo?,15,normal
+¿Cuánto dura la formación militar general?,18,normal
+¿Qué pasa si no se supera un curso de habilitación exigido para la plaza?,19,normal
+¿Cuándo termina el plazo de cita previa del primer ciclo?,21,normal
+¿De qué países pueden ser los aspirantes extranjeros?,21,normal
+¿Qué pruebas físicas hay?,23,normal
+¿Cuántos puntos da el permiso de conducir de clase B?,35,normal
+¿Cuántos puntos da tener el título de Bachiller?,36,normal
+¿Puedo entrar si no tengo la eso?,7,coloquial
+¿Me cogen si tengo más de 29 años?,6,coloquial
+¿Me importa tener un tatuaje?,8,coloquial
+¿Hasta cuántas plazas puedo pedir?,13,coloquial
+¿Qué papeles tengo que llevar el día de las pruebas?,9;10,coloquial
+¿Me dan puntos por saber inglés?,35;36,coloquial
+¿Cuánto tengo que correr y en qué tiempo?,26,coloquial
+¿Cuál es la capital de Francia?,,sin_respuesta
+¿Cuánto cobra un soldado al mes?,,sin_respuesta
+¿A qué edad se jubilan los militares?,,sin_respuesta
+¿Cuál es el temario del examen?,,sin_respuesta
+¿Hay que pagar una tasa para presentarse?,,sin_respuesta
+¿Cómo se asciende a cabo?,,sin_respuesta
