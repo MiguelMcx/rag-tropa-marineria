@@ -15,11 +15,11 @@ Cada versión termina con una medición. Una mejora solo se queda si sube la not
 
 ### v1.2 · Calidad de la recuperación
 Una mejora cada vez, midiendo antes y después:
-- [ ] Reescritura de la pregunta (interruptor `USAR_REESCRITURA`); decidir con datos si se queda
+- [x] Reescritura de la pregunta: probada y descartada (sin mejora: 68% / 94% con y sin ella)
 - [ ] Modelo de embeddings mejor para español
 - [ ] Troceado por apartados numerados, con el título pegado a su contenido
 - [ ] Descartar formularios y apéndices con campos en blanco
-- [ ] Reranker
+- [x] Reranker (`--reranker`): puesto 1 del 50% al 68%, top-4 del 88% al 94%
 - [ ] Calibrar el umbral con preguntas que sí y que no tienen respuesta
 - **Hecho cuando:** el acierto en el puesto 1 mejora de forma medible respecto a la v1.1
 

@@ -6,7 +6,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
-_Aquí van los cambios en curso. Al publicar una versión, pásalos a su sección con fecha._
+### Añadido
+- Reranker opcional (`--reranker`) que reordena 20 candidatos: puesto 1 del 50% al 68%, top-4 del 88% al 94%.
+
+### Probado y descartado
+- Reescritura de la pregunta con LLM (`--reescribir`): no mejora al reranker (puesto 1 68%, top-4 94%) y añade coste y latencia. Queda desactivada.
 
 ## [1.1.0] - 2026-12-11
 

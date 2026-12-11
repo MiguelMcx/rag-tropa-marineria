@@ -1,2 +1,5 @@
 fecha,etiqueta,k,n_con,puesto1,topk,mrr,n_sin,rechazadas
 2026-12-11 09:55,v1.0.0,4,34,17,30,0.669,6,2
+2026-12-11 10:07,v1.2-reranker,4,34,23,32,0.789,6,2
+2026-12-11 10:16,v1.2-reescritura,4,34,17,29,0.642,6,2
+2026-12-11 10:20,v1.2-reranker-reescritura,4,34,23,32,0.784,6,2
