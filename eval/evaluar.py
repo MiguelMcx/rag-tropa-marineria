@@ -7,6 +7,7 @@ En las preguntas sin respuesta comprueba si el umbral las rechazaría.
 Uso (desde la raíz del proyecto):
     python eval/evaluar.py --etiqueta v1.0.0
     python eval/evaluar.py --etiqueta prueba-k6 --k 6
+    python eval/evaluar.py --etiqueta v1.2-reranker --reranker
 
 Formato de preguntas.csv (UTF-8, con cabecera):
     pregunta,paginas,tipo
@@ -25,7 +26,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "src"))
 
-from buscar import TOP_K, buscar  # noqa: E402
+from buscar import CANDIDATOS, TOP_K, buscar, distancia_minima  # noqa: E402
 
 RUTA_PREGUNTAS = RAIZ / "eval" / "preguntas.csv"
 RUTA_RESULTADOS = RAIZ / "eval" / "resultados.csv"
@@ -48,11 +49,11 @@ def pct(a, b):
     return f"{a}/{b} ({a / b:.0%})" if b else "-"
 
 
-def evaluar_con_respuesta(filas, k):
+def evaluar_con_respuesta(filas, k, reranquear, candidatos):
     detalle = []
     for fila in filas:
         correctas = paginas_correctas(fila["paginas"])
-        res = buscar(fila["pregunta"], k=k)
+        res = buscar(fila["pregunta"], k=k, reranquear=reranquear, candidatos=candidatos)
         puesto = next((i for i, r in enumerate(res, 1) if r["pagina"] in correctas), None)
         detalle.append({"fila": fila, "puesto": puesto, "res": res})
     return detalle
@@ -70,16 +71,22 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--etiqueta", default="sin-etiqueta", help="nombre de esta prueba, p. ej. v1.0.0")
     ap.add_argument("--k", type=int, default=TOP_K, help="fragmentos a recuperar")
+    ap.add_argument("--reranker", action="store_true", help="reordenar los candidatos con el reranker")
+    ap.add_argument("--candidatos", type=int, default=CANDIDATOS, help="candidatos que se reordenan (con --reranker)")
     args = ap.parse_args()
 
     filas = leer_preguntas()
     con = [f for f in filas if f["paginas"].strip()]
-    sin = [f for f in filas if not f["paginas"].strip()]
+    sin = [f for f in filas if not f["paginas"].strip() and (f.get("tipo") or "").strip() == "sin_respuesta"]
+    pendientes = len(filas) - len(con) - len(sin)
+    if pendientes:
+        print(f"AVISO: {pendientes} preguntas sin página y sin tipo 'sin_respuesta' se ignoran (pendientes de etiquetar)")
 
-    detalle = evaluar_con_respuesta(con, args.k)
+    detalle = evaluar_con_respuesta(con, args.k, args.reranker, args.candidatos)
     n, h1, hk, mrr = resumen(detalle)
 
-    print(f"\n=== Preguntas CON respuesta: {n} (k = {args.k}) ===")
+    modo = f"reranker sobre {args.candidatos} candidatos" if args.reranker else "solo embeddings"
+    print(f"\n=== Preguntas CON respuesta: {n} (k = {args.k}, {modo}) ===")
     print(f"  Acierto en el puesto 1 : {pct(h1, n)}")
     print(f"  Acierto en el top-{args.k}    : {pct(hk, n)}")
     print(f"  MRR (1 = siempre primero): {mrr:.2f}")
@@ -96,7 +103,7 @@ def main():
     if sin:
         print(f"\n=== Preguntas SIN respuesta: {len(sin)} ===")
         for f in sin:
-            mejor = buscar(f["pregunta"], k=1)[0]["distancia"]
+            mejor = distancia_minima(f["pregunta"])
             rechaza = mejor > UMBRAL
             rechazadas += rechaza
             marca = "rechazada" if rechaza else "PASA al LLM"
