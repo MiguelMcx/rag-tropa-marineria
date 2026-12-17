@@ -5,14 +5,13 @@ import openai
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from buscar import buscar
+from buscar import UMBRAL, buscar, distancia_minima
 
 load_dotenv()
 
 # Se prueban en orden: si uno está saturado (503) o sin cupo (429), se pasa al siguiente
 MODELOS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-flash-lite"]
 TOP_K = 4
-UMBRAL = 0.60  # si el mejor fragmento está más lejos, respondemos "no lo sé"
 
 SYSTEM = """Eres un asistente informativo sobre el acceso a las escalas de Tropa y Marinería (convocatoria 2026).
 
@@ -48,9 +47,10 @@ def preguntar_al_llm(mensajes):
 
 def responder(pregunta):
     """Devuelve (respuesta, fragmentos usados, modelo usado)."""
-    fragmentos = buscar(pregunta, k=TOP_K)
+    fragmentos = buscar(pregunta, k=TOP_K, reranquear=True)
 
-    if not fragmentos or fragmentos[0]["distancia"] > UMBRAL:
+    # El umbral mira el más cercano por embeddings: tras reordenar, puede no ser el primero
+    if not fragmentos or distancia_minima(pregunta) > UMBRAL:
         return "No lo sé con los documentos disponibles.", fragmentos, None
 
     contexto = "\n\n".join(f"[pág. {f['pagina']}]\n{f['texto']}" for f in fragmentos)

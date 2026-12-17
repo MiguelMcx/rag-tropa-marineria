@@ -6,7 +6,21 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
-_Aquí van los cambios en curso. Al publicar una versión, pásalos a su sección con fecha._
+## [1.2.0] - 2026-12-17
+
+Calidad de la recuperación: puesto 1 del 50% al 74%, top-4 del 88% al 97%, MRR de 0.67 a 0.84.
+
+### Añadido
+- Reranker que reordena 20 candidatos: puesto 1 del 50% al 68%, top-4 del 88% al 94%. Activado en `responder.py`; opcional (`--reranker`) en `buscar.py` y `evaluar.py`.
+
+### Cambiado
+- Troceado por apartados numerados, con cada título unido a su contenido: puesto 1 del 68% al 74%, top-4 del 94% al 97%. Hay que volver a ejecutar `python src/ingest.py`.
+- Umbral de confianza calibrado de 0.60 a 0.75: con 0.60 se rechazaban preguntas válidas. Ahora solo filtra lo muy alejado y el "No lo sé" lo decide el LLM.
+- La ingesta descarta las páginas de formularios con campos en blanco: de 378 a 341 fragmentos, con el mismo acierto (puesto 1 68%, top-4 94%).
+
+### Probado y descartado
+- Reescritura de la pregunta con LLM (`--reescribir`): no mejora al reranker (puesto 1 68%, top-4 94%) y añade coste y latencia. Queda desactivada.
+- Embeddings `intfloat/multilingual-e5-base`: empata con MiniLM usando el reranker (puesto 1 68%, top-4 94%) y el modelo pesa bastante más.
 
 ## [1.1.0] - 2026-12-11
 
@@ -37,6 +51,7 @@ Primera versión: sistema RAG completo por línea de comandos sobre la convocato
 - Las tablas de plazas no se indexan, así que no se pueden responder preguntas sobre plazas concretas.
 - Solo hay un documento y solo línea de comandos.
 
-[Sin publicar]: https://github.com/MiguelMcx/rag-tropa-marineria/compare/v1.1.0...HEAD
+[Sin publicar]: https://github.com/MiguelMcx/rag-tropa-marineria/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/MiguelMcx/rag-tropa-marineria/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/MiguelMcx/rag-tropa-marineria/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/MiguelMcx/rag-tropa-marineria/releases/tag/v1.0.0

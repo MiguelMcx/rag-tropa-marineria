@@ -4,7 +4,7 @@
 
 **Pregunta en lenguaje natural sobre la convocatoria 2026 de acceso a las escalas de Tropa y Marinería y obtén respuestas con la página exacta del BOE.**
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-v1.1.0-1f6feb?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-v1.2.0-1f6feb?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![ChromaDB](https://img.shields.io/badge/ChromaDB-vectores-FF6F00?style=for-the-badge)
 ![Gemini](https://img.shields.io/badge/Gemini-LLM-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
@@ -20,7 +20,7 @@
 Un sistema **RAG** (*Retrieval-Augmented Generation*) sobre el PDF oficial de la convocatoria 2026. En vez de dejar que un modelo "se invente" la respuesta, primero **busca los fragmentos relevantes del documento** y solo entonces le pide al LLM que conteste **usando únicamente ese texto**.
 
 - 📌 **Cita siempre la fuente**: cada dato lleva su `[pág. N]`.
-- 🛑 **Admite cuando no sabe**: si nada en el documento se parece a la pregunta, responde `No lo sé con los documentos disponibles.` sin llamar al LLM.
+- 🛑 **Admite cuando no sabe**: si la respuesta no está en el documento, responde `No lo sé con los documentos disponibles.` (y si la pregunta no se parece en nada, ni siquiera llama al LLM).
 - 🇪🇸 **Todo en español**: embeddings multilingües y respuestas en español.
 - 🔁 **Resistente a fallos**: si un modelo está saturado (`503`) o sin cupo (`429`), prueba automáticamente con el siguiente.
 
@@ -30,15 +30,15 @@ Un sistema **RAG** (*Retrieval-Augmented Generation*) sobre el PDF oficial de la
 flowchart LR
     subgraph INGESTA ["1 · Ingesta (una sola vez)"]
         A["📄 PDF del BOE"] --> B["🧹 Limpia cabeceras<br/>y páginas de tablas"]
-        B --> C["✂️ Trocea por párrafos<br/>(≈500 caracteres)"]
+        B --> C["✂️ Trocea por apartados<br/>(≤500 caracteres)"]
         C --> D["🔢 Embeddings<br/>MiniLM multilingüe"]
         D --> E[("🗄️ ChromaDB<br/>db/")]
     end
 
     subgraph CONSULTA ["2 · Consulta"]
-        Q["❓ Pregunta"] --> F["🔎 Búsqueda semántica<br/>top 4 fragmentos"]
+        Q["❓ Pregunta"] --> F["🔎 Búsqueda semántica + reranker<br/>20 candidatos → top 4"]
         E --> F
-        F --> G{"¿Distancia<br/>≤ 0.60?"}
+        F --> G{"¿Distancia<br/>≤ 0.75?"}
         G -- No --> H["🛑 No lo sé"]
         G -- Sí --> I["🤖 Gemini<br/>responde solo con el contexto"]
         I --> J["✅ Respuesta + [pág. N]"]
@@ -137,7 +137,7 @@ python src/probar_modelos.py   # comprueba cuáles de los candidatos responden
 | `MIN_CHARS` | `40` | `ingest.py` | Los fragmentos más cortos se descartan |
 | `MODELO_EMBEDDINGS` | `paraphrase-multilingual-MiniLM-L12-v2` | `ingest.py`, `buscar.py` | Modelo que genera los vectores |
 | `TOP_K` | `4` | `buscar.py`, `responder.py` | Fragmentos que se pasan al LLM |
-| `UMBRAL` | `0.60` | `responder.py` | Distancia coseno máxima; por encima se responde "No lo sé" |
+| `UMBRAL` | `0.75` | `buscar.py` | Distancia coseno máxima; por encima se responde "No lo sé" |
 | `MODELOS` | 3 modelos Gemini | `responder.py` | Orden de prueba si uno falla con 429/503 |
 
 Si cambias el modelo de embeddings, vuelve a ejecutar `python src/ingest.py`.
@@ -149,12 +149,14 @@ Medido con 40 preguntas etiquetadas a mano (34 con respuesta y 6 sin ella). La p
 | Versión | Puesto 1 | Top-4 | MRR |
 |---|---|---|---|
 | v1.0.0 | 50% | 88% | 0.67 |
+| v1.2.0 | **74%** | **97%** | **0.84** |
 
 **Limitaciones:** el banco es pequeño y la mayoría de preguntas son del autor. Mide solo la recuperación, no la respuesta final del LLM. Algunas preguntas tienen más de una página válida y solo se etiquetó una.
 
 ## ⚠️ Limitaciones de la v1
 
 - **Las tablas de plazas no están indexadas.** Las páginas de tablas (especialidades y destinos) se descartan a propósito en la ingesta, así que el sistema no puede responder sobre plazas concretas.
+- **Las preguntas muy coloquiales pueden fallar** (p. ej. "¿puedo entrar si no tengo la eso?").
 - **Un solo documento**: la convocatoria 2026.
 - **Solo línea de comandos**: no hay interfaz web todavía.
 - **Sin memoria de conversación**: cada pregunta se trata de forma independiente.
@@ -170,9 +172,10 @@ El proyecto sigue [Versionado Semántico](https://semver.org/lang/es/) y cada ve
 
 | Versión | Estado | Resumen |
 |---|---|---|
-| **v1.1.0** | ✅ Actual | Evaluación de la recuperación con preguntas etiquetadas |
+| **v1.2.0** | ✅ Actual | Mejor recuperación: reranker, troceado por apartados y umbral calibrado |
+| v1.1.0 | Publicada | Evaluación de la recuperación con preguntas etiquetadas |
 | v1.0.0 | Publicada | RAG completo por línea de comandos: ingesta, búsqueda semántica y respuestas con citas |
-| v1.2+ | 🧭 Planificada | Ver el [roadmap](ROADMAP.md) |
+| v1.3+ | 🧭 Planificada | Ver el [roadmap](ROADMAP.md) |
 
 ## 🛠️ Stack
 
