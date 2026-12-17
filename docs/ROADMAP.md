@@ -2,7 +2,7 @@
 
 Cada versión termina con una medición. Una mejora solo se queda si sube la nota de la evaluación. Las versiones se pueden reordenar según lo que más valga la pena.
 
-> Estado actual: **v1.2.0** (ver [CHANGELOG](CHANGELOG.md)).
+> Estado actual: **v1.2.0** (ver [CHANGELOG](../CHANGELOG.md)).
 
 ## Próximas versiones
 

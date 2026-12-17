@@ -53,18 +53,19 @@ rag-tropa-marineria/
 │   └── pdfs/
 │       └── convocatoria_2026.pdf   # documento fuente (BOE)
 ├── src/
+│   ├── app.py                      # interfaz web (Streamlit)
 │   ├── ingest.py                   # PDF → fragmentos → vectores → ChromaDB
-│   ├── buscar.py                   # búsqueda semántica (sin LLM)
-│   ├── responder.py                # búsqueda + LLM → respuesta con citas
-│   ├── probar_gemini.py            # utilidad: lista los modelos disponibles
-│   └── probar_modelos.py           # utilidad: comprueba qué modelos responden
+│   ├── buscar.py                   # búsqueda semántica + reranker
+│   └── responder.py                # búsqueda + LLM → respuesta con citas
 ├── eval/
 │   ├── preguntas.csv               # preguntas etiquetadas con su página
 │   ├── evaluar.py                  # mide la recuperación (sin LLM)
 │   └── resultados.csv              # registro de experimentos
+├── docs/
+│   └── ROADMAP.md                  # próximas versiones
+├── .streamlit/config.toml          # tema de la interfaz
 ├── .env.example                    # plantilla de variables de entorno
 ├── CHANGELOG.md                    # historial de versiones
-├── ROADMAP.md                      # ideas para próximas versiones
 └── requirements.txt
 ```
 
@@ -103,7 +104,15 @@ python src/ingest.py
 
 Lee el PDF, lo trocea y guarda los vectores en `db/`. Cada ejecución **reconstruye la colección desde cero**.
 
-### 2. Preguntar
+### 2. Abrir la app
+
+```bash
+streamlit run src/app.py
+```
+
+Se abre en `http://localhost:8501`, con preguntas de ejemplo y las fuentes de cada respuesta.
+
+### 3. Preguntar desde la terminal
 
 ```bash
 python src/responder.py "¿Cuál es el plazo para presentar la solicitud?"
@@ -111,21 +120,12 @@ python src/responder.py "¿Cuál es el plazo para presentar la solicitud?"
 
 Imprime la respuesta con sus citas `[pág. N]`, los fragmentos recuperados (con su distancia) y el modelo que contestó.
 
-### 3. Solo buscar (sin LLM)
+### 4. Solo buscar (sin LLM)
 
 Útil para depurar qué está recuperando el sistema:
 
 ```bash
-python src/buscar.py "requisitos de edad"
-```
-
-### Utilidades de diagnóstico
-
-Ambas necesitan la variable `GEMINI_API_KEY`. `probar_gemini.py` la lee del entorno (expórtala antes) y `probar_modelos.py` también la carga desde `.env`.
-
-```bash
-python src/probar_gemini.py    # lista los modelos disponibles en tu cuenta
-python src/probar_modelos.py   # comprueba cuáles de los candidatos responden
+python src/buscar.py "requisitos de edad" --reranker
 ```
 
 ## ⚙️ Parámetros ajustables
@@ -158,7 +158,6 @@ Medido con 40 preguntas etiquetadas a mano (34 con respuesta y 6 sin ella). La p
 - **Las tablas de plazas no están indexadas.** Las páginas de tablas (especialidades y destinos) se descartan a propósito en la ingesta, así que el sistema no puede responder sobre plazas concretas.
 - **Las preguntas muy coloquiales pueden fallar** (p. ej. "¿puedo entrar si no tengo la eso?").
 - **Un solo documento**: la convocatoria 2026.
-- **Solo línea de comandos**: no hay interfaz web todavía.
 - **Sin memoria de conversación**: cada pregunta se trata de forma independiente.
 - **No es una fuente oficial.** Es una herramienta informativa; ante cualquier duda, consulta siempre el BOE y los canales oficiales del Ministerio de Defensa.
 
@@ -167,7 +166,7 @@ Medido con 40 preguntas etiquetadas a mano (34 con respuesta y 6 sin ella). La p
 El proyecto sigue [Versionado Semántico](https://semver.org/lang/es/) y cada versión queda registrada en:
 
 - 📜 [`CHANGELOG.md`](CHANGELOG.md): qué cambió en cada versión.
-- 🗺️ [`ROADMAP.md`](ROADMAP.md): qué viene después y cómo se trabaja cada versión.
+- 🗺️ [`docs/ROADMAP.md`](docs/ROADMAP.md): qué viene después y cómo se trabaja cada versión.
 - 🔖 [Releases](https://github.com/MiguelMcx/rag-tropa-marineria/releases): cada versión publicada, con su código.
 
 | Versión | Estado | Resumen |
@@ -175,7 +174,7 @@ El proyecto sigue [Versionado Semántico](https://semver.org/lang/es/) y cada ve
 | **v1.2.0** | ✅ Actual | Mejor recuperación: reranker, troceado por apartados y umbral calibrado |
 | v1.1.0 | Publicada | Evaluación de la recuperación con preguntas etiquetadas |
 | v1.0.0 | Publicada | RAG completo por línea de comandos: ingesta, búsqueda semántica y respuestas con citas |
-| v1.3+ | 🧭 Planificada | Ver el [roadmap](ROADMAP.md) |
+| v1.3+ | 🧭 Planificada | Ver el [roadmap](docs/ROADMAP.md) |
 
 ## 🛠️ Stack
 

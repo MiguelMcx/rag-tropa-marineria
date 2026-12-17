@@ -6,6 +6,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Añadido
+- Interfaz web con Streamlit (`src/app.py`): chat, preguntas de ejemplo y fuentes con su página.
+
+### Eliminado
+- Scripts de diagnóstico `probar_gemini.py` y `probar_modelos.py`, y el código de la reescritura de preguntas descartada en la v1.2.0.
+
 ## [1.2.0] - 2026-12-17
 
 Calidad de la recuperación: puesto 1 del 50% al 74%, top-4 del 88% al 97%, MRR de 0.67 a 0.84.
