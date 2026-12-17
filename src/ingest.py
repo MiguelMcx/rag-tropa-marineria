@@ -9,7 +9,6 @@ RUTA_PDF = Path("data/pdfs/convocatoria_2026.pdf")
 RUTA_DB = "db"
 NOMBRE_COLECCION = "oposiciones"
 MODELO_EMBEDDINGS = "paraphrase-multilingual-MiniLM-L12-v2"
-
 TAM_CHUNK = 500   # caracteres máximos por fragmento
 SOLAPE = 100      # solape, solo al partir un párrafo muy largo
 MIN_CHARS = 40    # los fragmentos más cortos se descartan
@@ -28,6 +27,9 @@ def es_pagina_tabla(texto):
     """Las páginas de tablas de plazas llevan estas dos frases en su cabecera."""
     return "Especialidad" in texto and "Destino durante el compromiso" in texto
 
+def es_formulario(texto):
+    """Los formularios para rellenar tienen muchos huecos de puntos o guiones bajos."""
+    return len(re.findall(r"_{3,}|\.{5,}", texto)) >= 5
 
 def es_cabecera(texto):
     return any(re.search(p, texto) for p in PATRONES_CABECERA)
@@ -114,7 +116,8 @@ def main():
 
     fragmentos = []  # cada uno: {"pagina": n, "texto": "..."}
     for n, pagina in enumerate(doc, start=1):
-        if es_pagina_tabla(pagina.get_text()):
+        texto_pagina = pagina.get_text()
+        if es_pagina_tabla(texto_pagina) or es_formulario(texto_pagina):
             continue
         for trozo in trocear(limpiar_bloques(pagina)):
             fragmentos.append({"pagina": n, "texto": trozo})

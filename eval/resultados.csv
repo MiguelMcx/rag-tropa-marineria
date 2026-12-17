@@ -4,3 +4,4 @@ fecha,etiqueta,k,n_con,puesto1,topk,mrr,n_sin,rechazadas
 2026-12-11 10:16,v1.2-reescritura,4,34,17,29,0.642,6,2
 2026-12-11 10:20,v1.2-reranker-reescritura,4,34,23,32,0.784,6,2
 2026-12-17 10:58,v1.2-e5,4,34,23,32,0.784,6,0
+2026-12-17 11:18,v1.2-sin-formularios,4,34,23,32,0.794,6,2

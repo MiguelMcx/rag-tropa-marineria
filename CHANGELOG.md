@@ -9,8 +9,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Añadido
 - Reranker opcional (`--reranker`) que reordena 20 candidatos: puesto 1 del 50% al 68%, top-4 del 88% al 94%.
 
+### Cambiado
+- La ingesta descarta las páginas de formularios con campos en blanco: de 378 a 341 fragmentos, con el mismo acierto (puesto 1 68%, top-4 94%).
+
 ### Probado y descartado
 - Reescritura de la pregunta con LLM (`--reescribir`): no mejora al reranker (puesto 1 68%, top-4 94%) y añade coste y latencia. Queda desactivada.
+- Embeddings `intfloat/multilingual-e5-base`: empata con MiniLM usando el reranker (puesto 1 68%, top-4 94%) y el modelo pesa bastante más.
 
 ## [1.1.0] - 2026-12-11
 
