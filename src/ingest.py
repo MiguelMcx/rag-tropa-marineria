@@ -59,7 +59,38 @@ def partir_largo(texto, tam, solape):
     return trozos
 
 
+# Comienzo de un apartado ("8.6 Reconocimiento...", "3.3.g) Carecer de...", "APÉNDICE 3")
+APARTADO = re.compile(
+    r"^(\d{1,2}(\.\d{1,2})*(\.[a-z]\))?\.?\s+[A-ZÁÉÍÓÚÑ¿]"
+    r"|\d{1,2}(\.\d{1,2})*\.[a-z]\)\s"
+    r"|APÉNDICE \d+)"
+)
+# Párrafo que es solo el título de un apartado, sin contenido
+TITULO = re.compile(
+    r"^(\d{1,2}(\.\d{1,2})*\.?\s+[A-ZÁÉÍÓÚÑ][^.:]{3,90}[.:]?$|APÉNDICE \d+.{0,90}$)"
+)
+
+
+def agrupar_por_apartados(bloques):
+    """Separa los párrafos en apartados. Un título se queda con lo que viene detrás."""
+    grupos = []
+    for b in bloques:
+        solo_titulos = grupos and all(TITULO.match(x) for x in grupos[-1])
+        if not grupos or (APARTADO.match(b) and not solo_titulos):
+            grupos.append([])
+        grupos[-1].append(b)
+    return grupos
+
+
 def trocear(bloques, tam=TAM_CHUNK, solape=SOLAPE):
+    """Trocea cada apartado por separado, para no mezclar dos en el mismo fragmento."""
+    trozos = []
+    for grupo in agrupar_por_apartados(bloques):
+        trozos.extend(juntar_parrafos(grupo, tam, solape))
+    return trozos
+
+
+def juntar_parrafos(bloques, tam, solape):
     """Junta párrafos completos hasta llegar al tamaño máximo, sin cortarlos."""
     trozos, actual = [], ""
     for b in bloques:

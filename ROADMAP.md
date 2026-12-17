@@ -2,7 +2,7 @@
 
 Cada versión termina con una medición. Una mejora solo se queda si sube la nota de la evaluación. Las versiones se pueden reordenar según lo que más valga la pena.
 
-> Estado actual: **v1.1.0** (ver [CHANGELOG](CHANGELOG.md)).
+> Estado actual: **v1.2.0** (ver [CHANGELOG](CHANGELOG.md)).
 
 ## Próximas versiones
 
@@ -17,10 +17,10 @@ Cada versión termina con una medición. Una mejora solo se queda si sube la not
 Una mejora cada vez, midiendo antes y después:
 - [x] Reescritura de la pregunta: probada y descartada (sin mejora: 68% / 94% con y sin ella)
 - [x] Modelo de embeddings mejor para español: probado `multilingual-e5-base` y descartado (empate: 68% / 94%)
-- [ ] Troceado por apartados numerados, con el título pegado a su contenido
+- [x] Troceado por apartados numerados, con el título pegado a su contenido: puesto 1 del 68% al 74%, top-4 del 94% al 97%
 - [x] Descartar formularios y apéndices con campos en blanco: mismo acierto (68% / 94%) con 37 fragmentos menos
 - [x] Reranker (`--reranker`): puesto 1 del 50% al 68%, top-4 del 88% al 94%
-- [ ] Calibrar el umbral con preguntas que sí y que no tienen respuesta
+- [x] Calibrar el umbral con preguntas que sí y que no tienen respuesta: de 0.60 a 0.75, las distancias se solapan y el "no lo sé" lo decide el LLM
 - **Hecho cuando:** el acierto en el puesto 1 mejora de forma medible respecto a la v1.1
 
 

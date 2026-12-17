@@ -28,11 +28,10 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "src"))
 
-from buscar import CANDIDATOS, TOP_K, buscar, distancia_minima, reescribir  # noqa: E402
+from buscar import CANDIDATOS, TOP_K, UMBRAL, buscar, distancia_minima, reescribir  # noqa: E402
 
 RUTA_PREGUNTAS = RAIZ / "eval" / "preguntas.csv"
 RUTA_RESULTADOS = RAIZ / "eval" / "resultados.csv"
-UMBRAL = 0.60  # el de la v1.0.0: por encima, el sistema responde "No lo sé"
 
 
 def leer_preguntas():

@@ -18,6 +18,10 @@ MODELO_EMBEDDINGS = "paraphrase-multilingual-MiniLM-L12-v2"
 MODELO_RERANKER = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
 TOP_K = 4
 CANDIDATOS = 20  # cuántos fragmentos se piden a la base antes de reordenarlos
+# Si hasta el fragmento más cercano está más lejos que esto, se responde "No lo sé" sin llamar
+# al LLM. Es alto a propósito: las distancias de preguntas con y sin respuesta se solapan, y
+# con 0.60 se rechazaban preguntas válidas. El "no lo sé" fino lo decide el LLM.
+UMBRAL = 0.75
 
 # Para la reescritura de preguntas: se prueban en orden si uno está saturado (503) o sin cupo (429)
 MODELOS_LLM = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-flash-lite"]
