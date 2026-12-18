@@ -1,13 +1,12 @@
 import os
 import sys
+from functools import cache
 
 import openai
 from dotenv import load_dotenv
 from openai import OpenAI
 
 from buscar import UMBRAL, buscar, distancia_minima
-
-load_dotenv()
 
 # Se prueban en orden: si uno está saturado (503) o sin cupo (429), se pasa al siguiente
 MODELOS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-flash-lite"]
@@ -21,15 +20,41 @@ Reglas:
 3. Si la respuesta no está en los fragmentos, responde exactamente: "No lo sé con los documentos disponibles."
 4. Responde en español, de forma clara y breve."""
 
-cliente = OpenAI(
-    api_key=os.environ["GEMINI_API_KEY"],
-    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-    max_retries=1,
-)
+
+def _leer_clave():
+    """La clave de Gemini: primero de st.secrets (Streamlit Cloud o secrets.toml local) y, si no
+    está, de la variable de entorno / .env (terminal y desarrollo local)."""
+    try:
+        import streamlit as st
+
+        clave = st.secrets.get("GEMINI_API_KEY")
+        if clave:
+            return clave
+    except Exception:
+        pass  # sin streamlit o sin secretos configurados: se prueba con el entorno
+
+    load_dotenv()
+    clave = os.environ.get("GEMINI_API_KEY")
+    if not clave:
+        raise RuntimeError(
+            "Falta GEMINI_API_KEY: defínela en st.secrets (.streamlit/secrets.toml) o en .env"
+        )
+    return clave
+
+
+@cache
+def _cliente():
+    """Se crea la primera vez que se usa, no al importar el módulo."""
+    return OpenAI(
+        api_key=_leer_clave(),
+        base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+        max_retries=1,
+    )
 
 
 def preguntar_al_llm(mensajes):
     """Devuelve (texto, modelo usado). Prueba los modelos de la lista en orden."""
+    cliente = _cliente()
     ultimo_error = None
     for modelo in MODELOS:
         try:

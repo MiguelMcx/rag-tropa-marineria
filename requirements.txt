@@ -1,6 +1,14 @@
-pymupdf
-chromadb
-sentence-transformers
-openai
-python-dotenv
-streamlit
+# Versiones fijadas a las que funcionan en local (Python 3.13).
+# torch en su variante CPU: en Linux (Streamlit Cloud) evita bajar la de CUDA, que pesa varios GB.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+pymupdf==2.2
+chromadb==1.5.9
+sentence-transformers==6.3.0
+openai==3.66.0
+python-dotenv==1.2.4
+streamlit==1.68.0
+
+# Transitivas que más rompen entre versiones
+torch==2.15.0
+transformers==5.27.0

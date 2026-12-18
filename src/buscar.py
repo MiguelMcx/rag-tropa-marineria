@@ -1,11 +1,11 @@
 import argparse
+from typing import NamedTuple
 
 import chromadb
 from sentence_transformers import CrossEncoder, SentenceTransformer
 
-RUTA_DB = "db"
-NOMBRE_COLECCION = "oposiciones"
-MODELO_EMBEDDINGS = "paraphrase-multilingual-MiniLM-L12-v2"
+from ingest import MODELO_EMBEDDINGS, NOMBRE_COLECCION, RUTA_DB, construir_base
+
 MODELO_RERANKER = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
 TOP_K = 4
 CANDIDATOS = 20  # cuántos fragmentos se piden a la base antes de reordenarlos
@@ -14,23 +14,61 @@ CANDIDATOS = 20  # cuántos fragmentos se piden a la base antes de reordenarlos
 # con 0.60 se rechazaban preguntas válidas. El "no lo sé" fino lo decide el LLM.
 UMBRAL = 0.75
 
-modelo = SentenceTransformer(MODELO_EMBEDDINGS)
-coleccion = chromadb.PersistentClient(path=RUTA_DB).get_collection(NOMBRE_COLECCION)
 
-_reranker = None  # se carga solo la primera vez que se usa
+class Recursos(NamedTuple):
+    modelo: SentenceTransformer
+    reranker: CrossEncoder
+    coleccion: object  # chromadb.Collection
 
 
-def _cargar_reranker():
-    global _reranker
-    if _reranker is None:
-        _reranker = CrossEncoder(MODELO_RERANKER)
-    return _reranker
+def _abrir_coleccion():
+    """La colección ya construida, o None si no existe o está vacía."""
+    try:
+        col = chromadb.PersistentClient(path=RUTA_DB).get_collection(NOMBRE_COLECCION)
+        return col if col.count() > 0 else None
+    except Exception:
+        return None
+
+
+def cargar_recursos():
+    """Carga los modelos y abre la colección; si no existe, la genera desde el PDF.
+
+    Es costoso (descarga de modelos, ingesta): hay que llamarlo una sola vez y reutilizar el
+    resultado. La app lo envuelve en st.cache_resource.
+    """
+    modelo = SentenceTransformer(MODELO_EMBEDDINGS)
+    coleccion = _abrir_coleccion()
+    if coleccion is None:
+        print("No hay base vectorial: se genera desde el PDF (solo la primera vez).")
+        construir_base(modelo)
+        coleccion = _abrir_coleccion()
+        if coleccion is None:
+            raise RuntimeError("La ingesta terminó pero la colección sigue vacía.")
+    return Recursos(modelo, CrossEncoder(MODELO_RERANKER), coleccion)
+
+
+_recursos = None
+
+
+def usar_recursos(recursos):
+    """Fija los recursos ya cargados (los de st.cache_resource, en la app)."""
+    global _recursos
+    _recursos = recursos
+
+
+def _r():
+    """Los recursos en uso; en la terminal y la evaluación se cargan la primera vez."""
+    global _recursos
+    if _recursos is None:
+        _recursos = cargar_recursos()
+    return _recursos
 
 
 def _mas_parecidos(pregunta, n):
     """Los n fragmentos más cercanos a la pregunta según los embeddings."""
-    vector = modelo.encode([pregunta], normalize_embeddings=True).tolist()
-    res = coleccion.query(query_embeddings=vector, n_results=n)
+    r = _r()
+    vector = r.modelo.encode([pregunta], normalize_embeddings=True).tolist()
+    res = r.coleccion.query(query_embeddings=vector, n_results=n)
 
     resultados = []
     for texto, meta, dist in zip(
@@ -55,7 +93,7 @@ def buscar(pregunta, k=TOP_K, reranquear=False, candidatos=CANDIDATOS):
         return encontrados[:k]
 
     pares = [(pregunta, c["texto"]) for c in encontrados]
-    puntuaciones = _cargar_reranker().predict(pares)
+    puntuaciones = _r().reranker.predict(pares)
     for c, p in zip(encontrados, puntuaciones):
         c["puntuacion"] = float(p)
     encontrados.sort(key=lambda c: c["puntuacion"], reverse=True)

@@ -5,8 +5,9 @@ import chromadb
 import pymupdf
 from sentence_transformers import SentenceTransformer
 
-RUTA_PDF = Path("data/pdfs/convocatoria_2026.pdf")
-RUTA_DB = "db"
+RAIZ = Path(__file__).resolve().parent.parent  # raíz del repo, para no depender del directorio de trabajo
+RUTA_PDF = RAIZ / "data" / "pdfs" / "convocatoria_2026.pdf"
+RUTA_DB = str(RAIZ / "db")
 NOMBRE_COLECCION = "oposiciones"
 MODELO_EMBEDDINGS = "paraphrase-multilingual-MiniLM-L12-v2"
 TAM_CHUNK = 500   # caracteres máximos por fragmento
@@ -115,9 +116,13 @@ def sacar_anio(nombre):
     return int(m.group(1)) if m else 0
 
 
-def guardar(fragmentos):
-    """Convierte los fragmentos en vectores y los guarda en Chroma."""
-    modelo = SentenceTransformer(MODELO_EMBEDDINGS)
+def guardar(fragmentos, modelo=None):
+    """Convierte los fragmentos en vectores y los guarda en Chroma.
+
+    Si se pasa un `modelo` ya cargado se reutiliza; si no, se carga aquí.
+    """
+    if modelo is None:
+        modelo = SentenceTransformer(MODELO_EMBEDDINGS)
 
     cliente = chromadb.PersistentClient(path=RUTA_DB)
     try:
@@ -139,10 +144,11 @@ def guardar(fragmentos):
             for f in fragmentos
         ],
     )
-    print(f"Guardados {col.count()} fragmentos en '{RUTA_DB}/'")
+    print(f"Guardados {col.count()} fragmentos en '{RUTA_DB}'")
 
 
-def main():
+def construir_base(modelo=None):
+    """Lee el PDF, lo trocea y guarda los vectores en Chroma (reconstruye la colección)."""
     doc = pymupdf.open(RUTA_PDF)
 
     fragmentos = []  # cada uno: {"pagina": n, "texto": "..."}
@@ -164,7 +170,11 @@ def main():
     print(f"\nFragmentos a guardar: {len(fragmentos)}")
     print(f"Longitud media: {sum(longitudes) // len(longitudes)}\n")
 
-    guardar(fragmentos)
+    guardar(fragmentos, modelo)
+
+
+def main():
+    construir_base()
 
 
 if __name__ == "__main__":
