@@ -25,8 +25,12 @@ Una mejora cada vez, midiendo antes y después:
 
 
 ### v1.3 · Interfaz y demo
-- [ ] Interfaz web (Streamlit o Gradio) con respuesta, citas `[pág. N]` y fragmentos usados
-- [ ] Despliegue público con la clave en secretos
+- [x] Interfaz web con Streamlit (`src/app.py`): respuesta, citas `[pág. N]` y fragmentos usados con su página
+- [x] Preguntas de ejemplo, historial, botón "Nueva consulta" y aviso de proyecto no oficial
+- [x] Límites de uso: 15 preguntas por sesión y 300 caracteres por pregunta
+- [x] Clave de Gemini en `st.secrets` (con `.env` como respaldo local); `db/`, `.env` y `secrets.toml` fuera de git
+- [x] La app genera la base vectorial sola si no existe, para arrancar en Streamlit Cloud
+- [x] Despliegue público en Streamlit Cloud con la clave en secretos
 - **Hecho cuando:** cualquiera puede probarlo desde un enlace
 
 ### v1.4 · Más documentos

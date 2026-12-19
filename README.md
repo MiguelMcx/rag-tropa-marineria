@@ -9,11 +9,19 @@
 ![ChromaDB](https://img.shields.io/badge/ChromaDB-vectores-FF6F00?style=for-the-badge)
 ![Gemini](https://img.shields.io/badge/Gemini-LLM-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
 
-[Cómo funciona](#-cómo-funciona) · [Instalación](#-instalación) · [Uso](#-uso) · [Limitaciones](#️-limitaciones-de-la-v1) · [Versiones](#️-versiones)
+[Demo](#-demo) · [Cómo funciona](#-cómo-funciona) · [Instalación](#-instalación) · [Uso](#-uso) · [Limitaciones](#️-limitaciones-de-la-v1) · [Versiones](#️-versiones)
 
 </div>
 
 ---
+
+## 🎬 Demo
+
+🔗 **Prueba la app:** _enlace pendiente de publicar_
+
+![La app respondiendo sobre la edad máxima, con la cita de la página del BOE](docs/img/captura.jpg)
+
+> La demo pública admite **15 preguntas por sesión** y **300 caracteres por pregunta**, para proteger la cuota gratuita de Gemini. Tras un periodo de inactividad la app se duerme y la primera visita puede tardar un par de minutos en arrancar.
 
 ## ✨ ¿Qué es?
 
@@ -62,7 +70,8 @@ rag-tropa-marineria/
 │   ├── evaluar.py                  # mide la recuperación (sin LLM)
 │   └── resultados.csv              # registro de experimentos
 ├── docs/
-│   └── ROADMAP.md                  # próximas versiones
+│   ├── ROADMAP.md                  # próximas versiones
+│   └── img/captura.jpg             # captura de la app para este README
 ├── .streamlit/config.toml          # tema de la interfaz
 ├── .env.example                    # plantilla de variables de entorno
 ├── CHANGELOG.md                    # historial de versiones
@@ -104,13 +113,15 @@ python src/ingest.py
 
 Lee el PDF, lo trocea y guarda los vectores en `db/`. Cada ejecución **reconstruye la colección desde cero**.
 
+> Este paso es opcional para la app: si `db/` no existe, `streamlit run` la genera sola al arrancar (así funciona en Streamlit Cloud).
+
 ### 2. Abrir la app
 
 ```bash
 streamlit run src/app.py
 ```
 
-Se abre en `http://localhost:8501`, con preguntas de ejemplo y las fuentes de cada respuesta.
+Se abre en `http://localhost:8501`, con preguntas de ejemplo y las fuentes de cada respuesta. La clave se lee de `st.secrets` (`.streamlit/secrets.toml`) y, si no está, de `.env`.
 
 ### 3. Preguntar desde la terminal
 
